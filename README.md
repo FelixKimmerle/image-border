@@ -2,7 +2,7 @@
 
 ![C++](https://img.shields.io/badge/C%2B%2B-17-blue.svg)
 ![SFML](https://img.shields.io/badge/SFML-3-8CC445.svg)
-![Build](https://img.shields.io/badge/build-Make-brightgreen.svg)
+![Build](https://img.shields.io/badge/build-nobcpp-brightgreen.svg)
 ![Platform](https://img.shields.io/badge/platform-Linux-lightgrey.svg)
 
 **A small command-line tool that turns images into square posts, with a border coloured to match each image.**
@@ -32,12 +32,22 @@ Random sampling keeps it fast even for very large scans, and the result is close
 
 ## Prerequisites
 
-* **Compiler:** GCC or Clang with C++17 support
-* **Build System:** GNU Make
-* **Library:** [SFML 3](https://www.sfml-dev.org/) (graphics and system modules)
+* **Compiler:** GCC or Clang with C++20 support (the tool itself is C++17)
+* **Build System:** [nobcpp](https://github.com/FelixKimmerle/nobcpp), a single header in this repository
+* **CMake and git:** [SFML 3](https://www.sfml-dev.org/) is downloaded and built automatically, so you don't need to install it yourself
+
+On Linux, SFML needs a few system development packages. SFML's Linux backend is X11-only, so these are X11 *client*
+libraries (not an X server). On Wayland the app runs through XWayland, which GNOME, KDE and most other compositors
+provide out of the box.
 
 ```bash
-sudo pacman -S sfml        # Arch
+# Debian / Ubuntu
+sudo apt install libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl1-mesa-dev
+```
+
+```bash
+# Arch Linux
+sudo pacman -S libxrandr libxcursor libxi systemd-libs mesa
 ```
 
 ---
@@ -47,15 +57,15 @@ sudo pacman -S sfml        # Arch
 ```bash
 git clone https://github.com/FelixKimmerle/image-border.git
 cd image-border
-make release
+c++ -std=c++20 -o nobcpp nobcpp.cpp   # once, it rebuilds itself afterwards
+./nobcpp release                      # the first build takes a while because it builds SFML
 ./build/release/border photo1.jpg photo2.jpg
 ```
 
-To build with a different compiler, pass it to make (run `make clean` first when switching):
+To build with a different compiler (it gets its own directory, `build/release-clang++`):
 
 ```bash
-make clean
-make release CXX=clang++
+./nobcpp release --cxx clang++
 ```
 
 Or process a whole folder:
